@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Your orders{% endblock %}
+{% block content %}
+<div class="wrap section narrow">
+  <h1>Your orders</h1>
+  {% if orders %}
+    {% for o in orders %}
+    <a class="order-card" href="{{ url_for('orders.detail', order_id=o._id) }}">
+      <div class="order-card-head">
+        <div>
+          <p class="order-no">{{ o.order_no }}</p>
+          <p class="muted small">Placed {{ o.created_at | nice_date }}</p>
+        </div>
+        {{ ui.status_pill(o.status) }}
+      </div>
+      <div class="order-card-body">
+        <div class="thumbs">
+          {% for item in o['items'][:4] %}{{ ui.visual(item, 'tile-mini') }}{% endfor %}
+        </div>
+        <p class="muted small">
+          {{ o['items'][0].name }}{% if o['items'] | length > 1 %} + {{ o['items'] | length - 1 }} more{% endif %}
+        </p>
+        <p class="order-total">{{ o.total | inr }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <h2>No orders yet</h2>
+      <p class="muted">When you place an order, you can track it here.</p>
+      <a class="btn" href="{{ url_for('shop.products') }}">Start shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

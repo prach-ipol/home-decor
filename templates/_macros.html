@@ -1,0 +1,61 @@
+{# Shared building blocks. #}
+
+{% macro art(name) %}
+<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'lamp' %}
+    <path d="M44 28h32l12 36H32z" fill="currentColor" fill-opacity=".14"/><path d="M60 64v30M44 96h32"/>
+  {% elif name == 'vase' %}
+    <path d="M52 22h16M55 22c0 14-17 22-17 42a22 22 0 0 0 44 0c0-20-17-28-17-42" fill="currentColor" fill-opacity=".14"/><path d="M42 58h36"/>
+  {% elif name == 'cushion' %}
+    <path d="M30 34q30-8 60 0q8 26 0 52q-30 8-60 0q-8-26 0-52z" fill="currentColor" fill-opacity=".14"/><path d="M46 48l28 24M74 48L46 72"/>
+  {% elif name == 'frame' %}
+    <rect x="28" y="22" width="64" height="76" rx="2"/><rect x="38" y="32" width="44" height="56" fill="currentColor" fill-opacity=".14"/><path d="M38 76l13-15 10 10 8-8 13 15"/><circle cx="68" cy="46" r="4"/>
+  {% elif name == 'plant' %}
+    <path d="M44 76h32l-4 22H48z" fill="currentColor" fill-opacity=".14"/><path d="M60 76V42M60 62c-14 0-22-8-22-20 13 0 22 7 22 20zM60 52c0-13 8-21 22-21 0 13-8 21-22 21z"/>
+  {% elif name == 'rug' %}
+    <rect x="22" y="38" width="76" height="44" rx="2" fill="currentColor" fill-opacity=".14"/><path d="M60 46l22 14-22 14-22-14zM22 30v8M34 30v8M46 30v8M58 30v8M70 30v8M82 30v8M94 30v8M22 82v8M34 82v8M46 82v8M58 82v8M70 82v8M82 82v8M94 82v8" stroke-width="2"/>
+  {% elif name == 'candle' %}
+    <rect x="45" y="52" width="30" height="44" rx="4" fill="currentColor" fill-opacity=".14"/><path d="M60 52v-8M60 44c-7-6-3-13 0-18 3 5 7 12 0 18zM45 66h30"/>
+  {% elif name == 'clock' %}
+    <circle cx="60" cy="60" r="36" fill="currentColor" fill-opacity=".14"/><path d="M60 38v22l15 9M60 28v3M60 89v3M28 60h3M89 60h3"/>
+  {% else %}
+    <path d="M38 98V52a22 22 0 0 1 44 0v46z" fill="currentColor" fill-opacity=".14"/><path d="M50 60l12-12M52 76l20-20"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+
+{# A product picture: the admin-supplied photo if there is one, else an illustrated tile. #}
+{% macro visual(item, class='') %}
+  {% if item.image_url %}
+    <div class="tile {{ class }}"><img src="{{ item.image_url }}" alt="" loading="lazy"></div>
+  {% else %}
+    <div class="tile tone-{{ item.tone or 'sand' }} {{ class }}">{{ art(item.art) }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro product_card(p) %}
+<article class="card">
+  <a href="{{ url_for('shop.product_detail', product_id=p._id) }}" class="card-link">
+    {{ visual(p) }}
+    {% if p.stock <= 0 %}<span class="badge badge-muted">Sold out</span>
+    {% elif p.mrp and p.mrp > p.price %}<span class="badge">{{ ((p.mrp - p.price) * 100 / p.mrp) | round | int }}% off</span>{% endif %}
+    <p class="card-cat">{{ p.category }}</p>
+    <h3 class="card-name">{{ p.name }}</h3>
+    <p class="price">{{ p.price | inr }}{% if p.mrp and p.mrp > p.price %} <s>{{ p.mrp | inr }}</s>{% endif %}</p>
+  </a>
+</article>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_pill(status) %}<span class="pill pill-{{ status | lower }}">{{ status }}</span>{% endmacro %}
+
+{% macro flashes() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes" role="status">
+        {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}

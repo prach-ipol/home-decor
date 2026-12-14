@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Orders</h1><p class="muted">{{ orders | length }} {{ status | lower if status else 'in total' }}</p></div>
+</div>
+<nav class="chips" aria-label="Filter by status">
+  <a class="chip {{ 'active' if not status }}" href="{{ url_for('admin.orders') }}">All</a>
+  {% for s in statuses %}<a class="chip {{ 'active' if s == status }}" href="{{ url_for('admin.orders', status=s) }}">{{ s }}</a>{% endfor %}
+</nav>
+<div class="panel">
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Ship to</th><th class="num">Total</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><strong>{{ o.order_no }}</strong><br><span class="muted small">{{ o.created_at | nice_date }}</span></td>
+          <td>{{ o.customer.name }}<br><span class="muted small">{{ o.customer.email }}</span></td>
+          <td class="small">{% for item in o['items'] %}{{ item.qty }} × {{ item.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+          <td class="small">{{ o.address.city }}, {{ o.address.state }}<br><span class="muted">{{ o.address.phone }}</span></td>
+          <td class="num">{{ o.total | inr }}<br><span class="muted small">{{ o.payment_status }}</span></td>
+          <td>{{ ui.status_pill(o.status) }}</td>
+          <td>{% include "admin/_order_status_form.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No orders here yet.</p>{% endif %}
+</div>
+{% endblock %}

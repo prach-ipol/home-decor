@@ -1,0 +1,18 @@
+{# Expects `address` (dict). Name and phone fields are rendered by the including page. #}
+<label>Address line 1
+  <input name="line1" value="{{ address.line1 or '' }}" autocomplete="address-line1" {{ 'required' if required }}>
+</label>
+<label>Address line 2 <span class="muted">(optional)</span>
+  <input name="line2" value="{{ address.line2 or '' }}" autocomplete="address-line2">
+</label>
+<div class="field-row">
+  <label>City
+    <input name="city" value="{{ address.city or '' }}" autocomplete="address-level2" {{ 'required' if required }}>
+  </label>
+  <label>State
+    <input name="state" value="{{ address.state or '' }}" autocomplete="address-level1" {{ 'required' if required }}>
+  </label>
+  <label>PIN code
+    <input name="pincode" value="{{ address.pincode or '' }}" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" autocomplete="postal-code" {{ 'required' if required }}>
+  </label>
+</div>

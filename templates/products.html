@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ category or 'Shop all' }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <div class="page-head">
+    <div>
+      <h1>{% if q %}Results for “{{ q }}”{% else %}{{ category or 'Shop all' }}{% endif %}</h1>
+      <p class="muted">{{ total }} piece{{ '' if total == 1 else 's' }}</p>
+    </div>
+    <form class="sort" method="get">
+      {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort" onchange="this.form.submit()">
+        {% for key, (label, _) in sorts.items() %}
+          <option value="{{ key }}" {{ 'selected' if key == sort }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button class="btn btn-small">Apply</button></noscript>
+    </form>
+  </div>
+
+  <nav class="chips" aria-label="Categories">
+    <a class="chip {{ 'active' if not category }}" href="{{ url_for('shop.products', q=q or None, sort=sort) }}">All</a>
+    {% for c in nav_categories %}
+      <a class="chip {{ 'active' if c == category }}" href="{{ url_for('shop.products', category=c, q=q or None, sort=sort) }}">{{ c }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if items %}
+    <div class="grid">{% for p in items %}{{ ui.product_card(p) }}{% endfor %}</div>
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% for n in range(1, pages + 1) %}
+        <a class="{{ 'active' if n == page }}" href="{{ url_for('shop.products', category=category or None, q=q or None, sort=sort, page=n) }}">{{ n }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <h2>Nothing matches that yet</h2>
+      <p class="muted">Try a different search or browse the whole collection.</p>
+      <a class="btn" href="{{ url_for('shop.products') }}">Shop all</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

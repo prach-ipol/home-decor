@@ -1,0 +1,60 @@
+{% import "_macros.html" as ui with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home Deckor{% endblock %} · Home Deckor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <p class="announce">Free delivery on orders above {{ FREE_SHIPPING_ABOVE | inr }}</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="{{ url_for('shop.home') }}">Home Deckor</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="{{ url_for('shop.products') }}">Shop all</a>
+        {% for c in nav_categories[:3] %}
+          <a href="{{ url_for('shop.products', category=c) }}">{{ c }}</a>
+        {% endfor %}
+      </nav>
+      <form class="search" action="{{ url_for('shop.products') }}" role="search">
+        <input type="search" name="q" placeholder="Search lamps, vases, rugs…" aria-label="Search products" value="{{ request.args.get('q', '') if request.endpoint == 'shop.products' else '' }}">
+      </form>
+      <div class="header-actions">
+        {% if current_user %}
+          <a href="{{ url_for('account.profile') }}">{{ current_user.name.split()[0] }}</a>
+          <a href="{{ url_for('orders.list_orders') }}">Orders</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button class="linklike">Sign out</button></form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Sign in</a>
+          <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+        <a class="cart-link" href="{{ url_for('cart.view') }}">Cart <span class="cart-count">{{ cart_count }}</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">{{ ui.flashes() }}</div>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <div>
+        <p class="logo">Home Deckor</p>
+        <p class="muted">Considered pieces for calm, lived-in homes.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="{{ url_for('shop.products') }}">Shop all</a>
+        <a href="{{ url_for('orders.list_orders') }}">Track an order</a>
+        <a href="{{ url_for('account.profile') }}">Your account</a>
+        <a href="{{ url_for('admin.login') }}">Admin</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

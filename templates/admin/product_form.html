@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit product' if editing else 'Add product' }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('admin.products') }}">Products</a> / {{ product.name if editing else 'New' }}</p>
+<h1>{{ 'Edit product' if editing else 'Add product' }}</h1>
+<form method="post" class="panel form narrow-form">
+  {{ ui.csrf() }}
+  <label>Name <input name="name" value="{{ product.name or '' }}" maxlength="120" required></label>
+  <label>Category
+    <input name="category" value="{{ product.category or '' }}" list="categories" maxlength="60" required>
+    <datalist id="categories">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+  </label>
+  <div class="field-row">
+    <label>Price (₹) <input type="number" name="price" value="{{ product.price if product.price is not none else '' }}" min="0" step="1" required></label>
+    <label>MRP (₹) <span class="muted">(optional)</span> <input type="number" name="mrp" value="{{ product.mrp if product.mrp is not none else '' }}" min="0" step="1"></label>
+    <label>Stock <input type="number" name="stock" value="{{ product.stock if product.stock is not none else '' }}" min="0" step="1" required></label>
+  </div>
+  <label>Description <textarea name="description" rows="5" maxlength="2000">{{ product.description or '' }}</textarea></label>
+  <label>Photo URL <span class="muted">(optional — leave blank to use an illustration)</span>
+    <input type="url" name="image_url" value="{{ product.image_url or '' }}" placeholder="https://…">
+  </label>
+  <div class="field-row">
+    <label>Illustration
+      <select name="art">{% for a in arts %}<option value="{{ a }}" {{ 'selected' if a == product.art }}>{{ a | capitalize }}</option>{% endfor %}</select>
+    </label>
+    <label>Background tone
+      <select name="tone">{% for t in tones %}<option value="{{ t }}" {{ 'selected' if t == product.tone }}>{{ t | capitalize }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label class="check"><input type="checkbox" name="featured" value="1" {{ 'checked' if product.featured }}> Feature on the home page</label>
+  <div class="actions">
+    <button class="btn">{{ 'Save changes' if editing else 'Add product' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.products') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

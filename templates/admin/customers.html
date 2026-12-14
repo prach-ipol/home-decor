@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Customers</h1><p class="muted">{{ users | length }} accounts</p></div>
+</div>
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th class="num">Orders</th><th class="num">Spent</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        {% set t = totals.get(u._id, {}) %}
+        <tr>
+          <td><strong>{{ u.name }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role | capitalize }}</td>
+          <td>{{ u.created_at | nice_date }}</td>
+          <td class="num">{{ t.get('orders', 0) }}</td>
+          <td class="num">{{ t.get('spent', 0) | inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

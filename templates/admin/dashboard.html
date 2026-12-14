@@ -1,0 +1,96 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">How the store is doing right now.</p>
+  </div>
+  <a class="btn" href="{{ url_for('admin.product_form') }}">Add product</a>
+</div>
+
+<div class="stat-row stat-row-4">
+  <div class="stat">
+    <p class="stat-label">Revenue</p>
+    <p class="stat-value">{{ stats.revenue | inr }}</p>
+    <p class="muted small">{{ stats.week_revenue | inr }} in the last 7 days</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Orders</p>
+    <p class="stat-value">{{ stats.orders }}</p>
+    <p class="muted small">{{ stats.week_orders }} in the last 7 days</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Awaiting dispatch</p>
+    <p class="stat-value">{{ stats.open_orders }}</p>
+    <p class="muted small">Placed or processing</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Customers</p>
+    <p class="stat-value">{{ stats.customers }}</p>
+    <p class="muted small">{{ stats.products }} products listed</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="section-head"><h2>Orders by status</h2></div>
+  <div class="status-row">
+    {% for s in statuses %}
+      <a href="{{ url_for('admin.orders', status=s) }}">{{ ui.status_pill(s) }} <strong>{{ by_status.get(s, 0) }}</strong></a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="section-head"><h2>Recent orders</h2><a href="{{ url_for('admin.orders') }}">All orders</a></div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        {% set back = url_for('admin.dashboard') %}
+        {% for o in recent %}
+        <tr>
+          <td><strong>{{ o.order_no }}</strong></td>
+          <td>{{ o.customer.name }}</td>
+          <td>{{ o.created_at | nice_date }}</td>
+          <td class="num">{{ o.total | inr }}</td>
+          <td>{{ ui.status_pill(o.status) }}</td>
+          <td>{% include "admin/_order_status_form.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No orders yet. They'll appear here as customers check out.</p>{% endif %}
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <div class="section-head"><h2>Best sellers</h2></div>
+    {% if top_products %}
+    <table>
+      <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Sales</th></tr></thead>
+      <tbody>{% for t in top_products %}<tr><td>{{ t._id }}</td><td class="num">{{ t.units }}</td><td class="num">{{ t.sales | inr }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">Nothing sold yet.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <div class="section-head"><h2>Low stock</h2><a href="{{ url_for('admin.products') }}">All products</a></div>
+    {% if low_stock %}
+    <table>
+      <thead><tr><th>Product</th><th class="num">Left</th><th></th></tr></thead>
+      <tbody>
+        {% for p in low_stock %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td class="num"><strong class="{{ 'text-danger' if p.stock == 0 }}">{{ p.stock }}</strong></td>
+          <td class="num"><a href="{{ url_for('admin.product_form', product_id=p._id) }}">Restock</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Everything is well stocked.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

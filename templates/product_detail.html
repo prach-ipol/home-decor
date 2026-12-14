@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <p class="crumbs">
+    <a href="{{ url_for('shop.products') }}">Shop</a> /
+    <a href="{{ url_for('shop.products', category=product.category) }}">{{ product.category }}</a>
+  </p>
+  <div class="pdp">
+    {{ ui.visual(product, 'tile-large') }}
+    <div class="pdp-info">
+      <p class="eyebrow">{{ product.category }}</p>
+      <h1>{{ product.name }}</h1>
+      <p class="price price-large">
+        {{ product.price | inr }}
+        {% if product.mrp and product.mrp > product.price %}
+          <s>{{ product.mrp | inr }}</s>
+          <span class="save">Save {{ (product.mrp - product.price) | inr }}</span>
+        {% endif %}
+      </p>
+      <p class="muted small">Inclusive of all taxes</p>
+      <p class="description">{{ product.description }}</p>
+
+      {% if product.stock > 0 %}
+        <p class="stock {{ 'stock-low' if product.stock <= 5 }}">
+          {% if product.stock <= 5 %}Only {{ product.stock }} left{% else %}In stock{% endif %}
+        </p>
+        <form method="post" action="{{ url_for('cart.add', product_id=product._id) }}" class="buy">
+          {{ ui.csrf() }}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <label for="qty">Quantity</label>
+          <input id="qty" class="qty" type="number" name="qty" value="1" min="1" max="{{ [product.stock, 10] | min }}">
+          <button class="btn">Add to cart</button>
+          <button class="btn btn-ghost" name="buy_now" value="1">Buy now</button>
+        </form>
+      {% else %}
+        <p class="stock stock-out">Sold out — check back soon</p>
+      {% endif %}
+
+      <ul class="perks">
+        <li>Free delivery above {{ FREE_SHIPPING_ABOVE | inr }}</li>
+        <li>Dispatched in 2–4 working days</li>
+        <li>Cancel any time before it ships</li>
+      </ul>
+    </div>
+  </div>
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head"><h2>More in {{ product.category }}</h2></div>
+    <div class="grid">{% for p in related %}{{ ui.product_card(p) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

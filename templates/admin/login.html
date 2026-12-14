@@ -1,0 +1,28 @@
+{% import "_macros.html" as ui with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin sign in · Home Deckor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-login">
+  <div class="auth">
+    <form method="post" class="panel form auth-card">
+      {{ ui.csrf() }}
+      <p class="logo">Home Deckor</p>
+      <h1>Admin sign in</h1>
+      <p class="muted">For store staff only.</p>
+      {{ ui.flashes() }}
+      <label>Admin email <input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn btn-block">Sign in to dashboard</button>
+      <p class="center-link"><a href="{{ url_for('shop.home') }}">Back to the storefront</a></p>
+    </form>
+  </div>
+</body>
+</html>

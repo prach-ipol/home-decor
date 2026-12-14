@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <h1>Checkout</h1>
+  <form method="post" class="split">
+    {{ ui.csrf() }}
+    <div class="panel form">
+      <h2>Delivery address</h2>
+      <div class="field-row">
+        <label>Full name
+          <input name="full_name" value="{{ address.full_name }}" autocomplete="name" required>
+        </label>
+        <label>Mobile number
+          <input name="phone" value="{{ address.phone }}" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" required>
+        </label>
+      </div>
+      {% set required = true %}
+      {% include "_address_fields.html" %}
+      <label class="check"><input type="checkbox" name="save_address" value="1" checked> Save this address to my profile</label>
+
+      <h2>Payment</h2>
+      {% for key, label in payment_methods.items() %}
+        <label class="check radio"><input type="radio" name="payment" value="{{ key }}" {{ 'checked' if key == payment }}> {{ label }}</label>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <h2>Your order</h2>
+      {% for line in cart.lines %}
+        <p class="mini-line"><span>{{ line.qty }} × {{ line.product.name }}</span><span>{{ line.total | inr }}</span></p>
+      {% endfor %}
+      <dl>
+        <dt>Subtotal</dt><dd>{{ cart.subtotal | inr }}</dd>
+        <dt>Delivery</dt><dd>{{ 'Free' if cart.shipping == 0 else cart.shipping | inr }}</dd>
+        <dt class="total">Total</dt><dd class="total">{{ cart.total | inr }}</dd>
+      </dl>
+      <button class="btn btn-block">Place order · {{ cart.total | inr }}</button>
+      <a class="center-link" href="{{ url_for('cart.view') }}">Back to cart</a>
+    </aside>
+  </form>
+</div>
+{% endblock %}

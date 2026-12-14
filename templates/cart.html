@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <h1>Your cart</h1>
+  {% if cart.lines %}
+  <div class="split">
+    <div>
+      {% for line in cart.lines %}
+      {% set p = line.product %}
+      <div class="line">
+        <a href="{{ url_for('shop.product_detail', product_id=p._id) }}">{{ ui.visual(p, 'tile-thumb') }}</a>
+        <div class="line-main">
+          <a class="line-name" href="{{ url_for('shop.product_detail', product_id=p._id) }}">{{ p.name }}</a>
+          <p class="muted small">{{ p.category }} · {{ p.price | inr }} each</p>
+          {% if p.stock < line.qty %}<p class="stock stock-out small">Only {{ p.stock }} in stock — please reduce the quantity.</p>{% endif %}
+          <div class="line-actions">
+            <form method="post" action="{{ url_for('cart.update', product_id=p._id) }}">
+              {{ ui.csrf() }}
+              <label class="sr-only" for="qty-{{ p._id }}">Quantity for {{ p.name }}</label>
+              <input id="qty-{{ p._id }}" class="qty" type="number" name="qty" value="{{ line.qty }}" min="0" max="10">
+              <button class="linklike">Update</button>
+            </form>
+            <form method="post" action="{{ url_for('cart.remove', product_id=p._id) }}">
+              {{ ui.csrf() }}<button class="linklike">Remove</button>
+            </form>
+          </div>
+        </div>
+        <p class="line-total">{{ line.total | inr }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <h2>Order summary</h2>
+      <dl>
+        <dt>Subtotal</dt><dd>{{ cart.subtotal | inr }}</dd>
+        <dt>Delivery</dt><dd>{{ 'Free' if cart.shipping == 0 else cart.shipping | inr }}</dd>
+        <dt class="total">Total</dt><dd class="total">{{ cart.total | inr }}</dd>
+      </dl>
+      {% if cart.free_shipping_gap > 0 %}
+        <p class="muted small">Add {{ cart.free_shipping_gap | inr }} more for free delivery.</p>
+      {% endif %}
+      <a class="btn btn-block" href="{{ url_for('orders.checkout') }}">{{ 'Checkout' if current_user else 'Sign in to checkout' }}</a>
+      <a class="center-link" href="{{ url_for('shop.products') }}">Continue shopping</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h2>Your cart is empty</h2>
+    <p class="muted">Found something you like? It'll wait for you here.</p>
+    <a class="btn" href="{{ url_for('shop.products') }}">Start shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

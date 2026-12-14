@@ -1,0 +1,14 @@
+{# Expects `o` (order), `statuses`, and optional `back` URL. #}
+{% if o.status == 'Cancelled' %}
+  <span class="muted small">Closed</span>
+{% else %}
+<form method="post" action="{{ url_for('admin.order_status', order_id=o._id) }}" class="inline-form">
+  {{ ui.csrf() }}
+  {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+  <label class="sr-only" for="st-{{ o._id }}">Status for {{ o.order_no }}</label>
+  <select id="st-{{ o._id }}" name="status">
+    {% for s in statuses %}<option {{ 'selected' if s == o.status }}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-small">Save</button>
+</form>
+{% endif %}

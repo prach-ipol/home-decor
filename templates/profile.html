@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+{% set address = current_user.address or {} %}
+<div class="wrap section">
+  <div class="page-head">
+    <div>
+      <h1>Hello, {{ current_user.name.split()[0] }}</h1>
+      <p class="muted">{{ current_user.email }} · Member since {{ current_user.created_at | nice_date('%B %Y') }}</p>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><p class="stat-label">Orders placed</p><p class="stat-value">{{ order_count }}</p></div>
+    <div class="stat"><p class="stat-label">Total spent</p><p class="stat-value">{{ spent | inr }}</p></div>
+    <div class="stat"><p class="stat-label">Items in cart</p><p class="stat-value">{{ cart_count }}</p></div>
+  </div>
+
+  <div class="split">
+    <div>
+      <form method="post" action="{{ url_for('account.update') }}" class="panel form">
+        {{ ui.csrf() }}
+        <h2>Personal details &amp; address</h2>
+        <div class="field-row">
+          <label>Full name <input name="name" value="{{ current_user.name }}" autocomplete="name" required></label>
+          <label>Mobile number <input name="phone" value="{{ current_user.phone or '' }}" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national"></label>
+        </div>
+        <label>Email <input value="{{ current_user.email }}" disabled></label>
+        {% set required = false %}
+        {% include "_address_fields.html" %}
+        <button class="btn">Save changes</button>
+      </form>
+
+      <form method="post" action="{{ url_for('account.password') }}" class="panel form">
+        {{ ui.csrf() }}
+        <h2>Change password</h2>
+        <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+        <div class="field-row">
+          <label>New password <input type="password" name="new" minlength="8" autocomplete="new-password" required></label>
+          <label>Confirm new password <input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+        </div>
+        <button class="btn btn-ghost">Update password</button>
+      </form>
+    </div>
+
+    <aside class="summary">
+      <h2>Recent orders</h2>
+      {% for o in recent %}
+        <a class="mini-order" href="{{ url_for('orders.detail', order_id=o._id) }}">
+          <span><strong>{{ o.order_no }}</strong><br><span class="muted small">{{ o.created_at | nice_date }} · {{ o.total | inr }}</span></span>
+          {{ ui.status_pill(o.status) }}
+        </a>
+      {% else %}
+        <p class="muted">You haven't ordered anything yet.</p>
+      {% endfor %}
+      <a class="center-link" href="{{ url_for('orders.list_orders') }}">View all orders</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

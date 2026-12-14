@@ -1,0 +1,36 @@
+{% import "_macros.html" as ui with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Home Deckor Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin">
+  <aside class="admin-side">
+    <a class="logo" href="{{ url_for('admin.dashboard') }}">Home Deckor</a>
+    <p class="admin-tag">Admin</p>
+    <nav aria-label="Admin">
+      {% set links = [('admin.dashboard', 'Dashboard'), ('admin.orders', 'Orders'), ('admin.products', 'Products'), ('admin.customers', 'Customers')] %}
+      {% for endpoint, label in links %}
+        <a class="{{ 'active' if request.endpoint == endpoint or (endpoint == 'admin.products' and request.endpoint == 'admin.product_form') }}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="admin-side-foot">
+      <p class="small">{{ current_user.name }}<br><span class="muted">{{ current_user.email }}</span></p>
+      <a href="{{ url_for('shop.home') }}">View storefront</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        {{ ui.csrf() }}<input type="hidden" name="from" value="admin"><button class="linklike">Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="admin-main">
+    {{ ui.flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

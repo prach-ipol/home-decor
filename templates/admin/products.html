@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Products</h1><p class="muted">{{ products | length }} listed</p></div>
+  <a class="btn" href="{{ url_for('admin.product_form') }}">Add product</a>
+</div>
+<div class="panel">
+  {% if products %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th>Featured</th><th></th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>{{ ui.visual(p, 'tile-mini') }}</td>
+          <td><a href="{{ url_for('admin.product_form', product_id=p._id) }}"><strong>{{ p.name }}</strong></a></td>
+          <td>{{ p.category }}</td>
+          <td class="num">{{ p.price | inr }}</td>
+          <td class="num"><span class="{{ 'text-danger' if p.stock <= low_stock }}">{{ p.stock }}</span></td>
+          <td>{{ 'Yes' if p.featured else '—' }}</td>
+          <td class="row-actions">
+            <a href="{{ url_for('admin.product_form', product_id=p._id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.product_delete', product_id=p._id) }}" onsubmit="return confirm('Delete this product? This cannot be undone.')">
+              {{ ui.csrf() }}<button class="linklike text-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No products yet. Add your first one.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_no }}{% endblock %}
+{% block content %}
+{% set steps = ['Placed', 'Processing', 'Shipped', 'Delivered'] %}
+<div class="wrap section narrow">
+  <p class="crumbs"><a href="{{ url_for('orders.list_orders') }}">Your orders</a> / {{ order.order_no }}</p>
+  <div class="page-head">
+    <div>
+      <h1>Order {{ order.order_no }}</h1>
+      <p class="muted">Placed {{ order.created_at | nice_date('%d %b %Y, %I:%M %p') }} UTC</p>
+    </div>
+    {{ ui.status_pill(order.status) }}
+  </div>
+
+  {% if order.status == 'Cancelled' %}
+    <p class="flash flash-info">This order was cancelled. {% if order.payment_method == 'online' %}Any payment will be refunded.{% endif %}</p>
+  {% else %}
+    <ol class="track">
+      {% set reached = steps.index(order.status) %}
+      {% for s in steps %}<li class="{{ 'done' if loop.index0 <= reached }}">{{ s }}</li>{% endfor %}
+    </ol>
+  {% endif %}
+
+  <div class="panel">
+    {% for item in order['items'] %}
+    <div class="line">
+      {{ ui.visual(item, 'tile-thumb') }}
+      <div class="line-main">
+        <p class="line-name">{{ item.name }}</p>
+        <p class="muted small">{{ item.qty }} × {{ item.price | inr }}</p>
+      </div>
+      <p class="line-total">{{ (item.qty * item.price) | inr }}</p>
+    </div>
+    {% endfor %}
+    <dl class="totals">
+      <dt>Subtotal</dt><dd>{{ order.subtotal | inr }}</dd>
+      <dt>Delivery</dt><dd>{{ 'Free' if order.shipping == 0 else order.shipping | inr }}</dd>
+      <dt class="total">Total</dt><dd class="total">{{ order.total | inr }}</dd>
+    </dl>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h2>Delivering to</h2>
+      {% set a = order.address %}
+      <p>{{ a.full_name }}<br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.city }}, {{ a.state }} {{ a.pincode }}<br>Mobile: {{ a.phone }}</p>
+    </div>
+    <div class="panel">
+      <h2>Payment</h2>
+      <p>{{ payment_methods.get(order.payment_method, order.payment_method) }}<br><span class="muted">{{ order.payment_status }}</span></p>
+    </div>
+  </div>
+
+  {% if order.status in ['Placed', 'Processing'] %}
+  <form method="post" action="{{ url_for('orders.cancel', order_id=order._id) }}" onsubmit="return confirm('Cancel this order?')">
+    {{ ui.csrf() }}<button class="btn btn-danger">Cancel order</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

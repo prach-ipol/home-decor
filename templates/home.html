@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Home decor for calm, lived-in homes{% endblock %}
+{% block content %}
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow">The winter edit</p>
+    <h1>Make room for the things you love coming home to.</h1>
+    <p class="lede">Lamps, ceramics, textiles and art — made by small workshops, chosen to last.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('shop.products') }}">Shop the collection</a>
+      {% if not current_user %}<a class="btn btn-ghost" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    {% for p in (featured or latest)[:4] %}
+      <a href="{{ url_for('shop.product_detail', product_id=p._id) }}" tabindex="-1">{{ ui.visual(p) }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if categories %}
+<section class="wrap section">
+  <div class="section-head"><h2>Shop by room &amp; mood</h2></div>
+  <div class="cat-grid">
+    {% for c in categories %}
+    <a class="cat" href="{{ url_for('shop.products', category=c.name) }}">
+      {{ ui.visual(c.sample) }}
+      <span class="cat-name">{{ c.name }}</span>
+      <span class="muted">{{ c.count }} piece{{ '' if c.count == 1 else 's' }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Pieces we keep coming back to</h2>
+    <a href="{{ url_for('shop.products') }}">View all</a>
+  </div>
+  <div class="grid">{% for p in featured %}{{ ui.product_card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="promises">
+  <div class="wrap promise-row">
+    <div><h3>Free delivery</h3><p>On every order above {{ FREE_SHIPPING_ABOVE | inr }}, anywhere in India.</p></div>
+    <div><h3>Made in small batches</h3><p>Sourced directly from workshops and studios.</p></div>
+    <div><h3>Easy cancellation</h3><p>Change your mind any time before your order ships.</p></div>
+  </div>
+</section>
+
+{% if latest %}
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Just arrived</h2>
+    <a href="{{ url_for('shop.products', sort='new') }}">See what's new</a>
+  </div>
+  <div class="grid">{% for p in latest %}{{ ui.product_card(p) }}{% endfor %}</div>
+</section>
+{% else %}
+<section class="wrap section empty">
+  <h2>The shelves are empty</h2>
+  <p class="muted">Run <code>python seed.py</code> to load sample products, or add some from the admin dashboard.</p>
+</section>
+{% endif %}
+{% endblock %}
